@@ -1569,6 +1569,43 @@ input {
   font-weight: 700;
 }
 
+/* Alt Bilgi (GitHub Bağlantısı) */
+.site-footer {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.github-link,
+.footer-repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.github-link:hover,
+.footer-repo-link:hover {
+  color: var(--blue-text);
+  background: var(--blue-soft);
+}
+
+.footer-sep {
+  opacity: 0.5;
+}
+
 /* ==========================================================================
    Mobil & Tablet Uyumluluğu
    ========================================================================== */
