@@ -10,7 +10,7 @@ export default function Sidebar({ selectedId, onSelect, isOpen, onClose }) {
           <div className="brand-badge">VYA</div>
           <div>
             <div className="brand-title">Veri Yapıları &amp; Algoritma</div>
-            <div className="brand-sub">Ders Sunumu Örnekleri (12 Modül)</div>
+            <div className="brand-sub">Ders Sunumu Örnekleri (14 Modül)</div>
           </div>
         </div>
 
