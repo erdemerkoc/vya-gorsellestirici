@@ -25,6 +25,12 @@ import {
   generateQueueSteps,
   generateHashTableSteps,
 } from './algorithms/dataStructures';
+import {
+  BST_SCENARIOS,
+  AVL_SCENARIOS,
+  generateBstSteps,
+  generateAvlSteps,
+} from './algorithms/trees';
 
 import Sidebar from './components/Sidebar';
 import PlaybackControls from './components/PlaybackControls';
@@ -33,6 +39,7 @@ import SearchVisualizer from './components/SearchVisualizer';
 import StackVisualizer from './components/StackVisualizer';
 import QueueVisualizer from './components/QueueVisualizer';
 import HashTableVisualizer from './components/HashTableVisualizer';
+import TreeVisualizer from './components/TreeVisualizer';
 
 export default function App() {
   const [selectedId, setSelectedId] = useState('shell');
@@ -66,6 +73,15 @@ export default function App() {
   const [queueOps, setQueueOps] = useState(() => [...QUEUE_SCENARIOS.circular.ops]);
 
   const [hashOps, setHashOps] = useState(() => [...DEFAULT_HASH_OPS]);
+
+  // Ağaç durumları (BST & AVL)
+  const [bstScenarioId, setBstScenarioId] = useState('insert23');
+  const [bstInitialKeys, setBstInitialKeys] = useState(() => [...BST_SCENARIOS.insert23.initialKeys]);
+  const [bstOps, setBstOps] = useState(() => [...BST_SCENARIOS.insert23.ops]);
+
+  const [avlScenarioId, setAvlScenarioId] = useState('srr39');
+  const [avlInitialKeys, setAvlInitialKeys] = useState(() => [...AVL_SCENARIOS.srr39.initialKeys]);
+  const [avlOps, setAvlOps] = useState(() => [...AVL_SCENARIOS.srr39.ops]);
 
   // Oynatma durumu
   const [currentStep, setCurrentStep] = useState(0);
@@ -114,6 +130,10 @@ export default function App() {
       }
       case 'hashtable':
         return generateHashTableSteps(hashOps, HASH_TABLE_SIZE);
+      case 'bst':
+        return generateBstSteps(bstInitialKeys, bstOps);
+      case 'avl':
+        return generateAvlSteps(avlInitialKeys, avlOps);
       default:
         return generateShellSortSteps(sortArrays.shell, DEFAULT_SHELL_GAPS);
     }
@@ -126,6 +146,10 @@ export default function App() {
     queueScenarioId,
     queueOps,
     hashOps,
+    bstInitialKeys,
+    bstOps,
+    avlInitialKeys,
+    avlOps,
   ]);
 
   const safeStepIndex = Math.min(currentStep, Math.max(0, steps.length - 1));
@@ -266,6 +290,54 @@ export default function App() {
     setCurrentStep(0);
   };
 
+  // BST senaryo ve canlı işlem
+  const handleSelectBstScenario = (scId) => {
+    setIsPlaying(false);
+    setBstScenarioId(scId);
+    setBstInitialKeys([...BST_SCENARIOS[scId].initialKeys]);
+    setBstOps([...BST_SCENARIOS[scId].ops]);
+    setCurrentStep(0);
+  };
+
+  const handleBstCustomOp = (newOpsList) => {
+    setIsPlaying(false);
+    const prevSteps = generateBstSteps(bstInitialKeys, bstOps);
+    const nextOps = [...bstOps, ...newOpsList];
+    setBstOps(nextOps);
+    setCurrentStep(bstOps.length === 0 ? 0 : prevSteps.length);
+  };
+
+  const handleBstStartEmpty = () => {
+    setIsPlaying(false);
+    setBstInitialKeys([]);
+    setBstOps([]);
+    setCurrentStep(0);
+  };
+
+  // AVL senaryo ve canlı işlem
+  const handleSelectAvlScenario = (scId) => {
+    setIsPlaying(false);
+    setAvlScenarioId(scId);
+    setAvlInitialKeys([...AVL_SCENARIOS[scId].initialKeys]);
+    setAvlOps([...AVL_SCENARIOS[scId].ops]);
+    setCurrentStep(0);
+  };
+
+  const handleAvlCustomOp = (newOpsList) => {
+    setIsPlaying(false);
+    const prevSteps = generateAvlSteps(avlInitialKeys, avlOps);
+    const nextOps = [...avlOps, ...newOpsList];
+    setAvlOps(nextOps);
+    setCurrentStep(avlOps.length === 0 ? 0 : prevSteps.length);
+  };
+
+  const handleAvlStartEmpty = () => {
+    setIsPlaying(false);
+    setAvlInitialKeys([]);
+    setAvlOps([]);
+    setCurrentStep(0);
+  };
+
   // Önceki / sonraki örnek kısayolu
   const currentAlgoIdx = ALGORITHMS.findIndex((a) => a.id === selectedId);
   const prevAlgo = currentAlgoIdx > 0 ? ALGORITHMS[currentAlgoIdx - 1] : null;
@@ -372,6 +444,23 @@ export default function App() {
                 step={activeStep}
                 onCustomOp={handleHashCustomOp}
                 onResetDefault={handleResetHashOps}
+              />
+            )}
+
+            {algoMeta.category === 'trees' && (
+              <TreeVisualizer
+                mode={selectedId}
+                step={activeStep}
+                allSteps={steps}
+                scenarioKey={`${selectedId}-${
+                  selectedId === 'bst' ? bstScenarioId : avlScenarioId
+                }-${selectedId === 'bst' ? bstInitialKeys.join(',') : avlInitialKeys.join(',')}`}
+                scenarioId={selectedId === 'bst' ? bstScenarioId : avlScenarioId}
+                onSelectScenario={
+                  selectedId === 'bst' ? handleSelectBstScenario : handleSelectAvlScenario
+                }
+                onCustomOp={selectedId === 'bst' ? handleBstCustomOp : handleAvlCustomOp}
+                onStartEmpty={selectedId === 'bst' ? handleBstStartEmpty : handleAvlStartEmpty}
               />
             )}
           </section>
